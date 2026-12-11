@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Edge</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   ECHO EDGE LAYOUT SYSTEM (same tokens reused in video templates)
+   Grid: 12 columns, outer margin = 1 column (8.333% of width)
+   Unit: 8px. Every gap is a multiple of --u.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#000;--ink:#fff;--dim:rgba(255,255,255,.55);--rule:rgba(255,255,255,.28);
+  --u:8px;
+  --m:max(20px,8.333vw);          /* outer margin, 1 of 12 columns */
+  --gut:max(16px,2vw);            /* column gutter */
+  --fs-display:clamp(96px,13.5vw,230px);  /* the big 0° numeral */
+  --fs-mega:clamp(64px,12vw,210px);       /* pinkmatter-style headline */
+  --fs-title:clamp(28px,3.6vw,52px);
+  --fs-index:clamp(22px,1.9vw,30px);      /* 01–05 numbers */
+  --fs-label:clamp(13px,.95vw,15px);      /* uppercase titles */
+  --fs-sub:clamp(12px,.8vw,13px);         /* small subline */
+  --track:.08em;
+  --ease:cubic-bezier(.2,.7,0,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"DIN Next","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video,canvas{display:block}
+.lab{font-size:var(--fs-label);font-weight:600;letter-spacing:var(--track);text-transform:uppercase;line-height:1.2}
+.sub{font-size:var(--fs-sub);font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--dim);line-height:1.3}
+:focus-visible{outline:1px solid #fff;outline-offset:4px}
+
+/* ---------- header (pinkmatter: nav left, mark centre, tools right) ---------- */
+header{position:fixed;inset:0 0 auto;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(var(--u)*3) var(--m);text-shadow:0 0 14px rgba(0,0,0,.7)}
+header nav{display:flex;gap:calc(var(--u)*3)}
+header nav a{opacity:.6;transition:opacity .3s}
+header nav a:hover,header nav a[aria-current]{opacity:1}
+.mark{font-weight:800;font-size:15px;letter-spacing:.32em;text-transform:uppercase;white-space:nowrap}
+.mark span{display:inline-block;width:.62em;height:.62em;border:1.5px solid currentColor;border-radius:50%;margin-inline:.1em .45em;vertical-align:-.02em}
+.tags{justify-self:end;text-align:right;white-space:nowrap}
+.tags span{font-weight:300}
+
+/* ---------- hero: full-bleed video + HUD layout ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;isolation:isolate;background:#000 url(media/main.jpg) center/cover}
+.bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 45%,transparent 40%,rgba(0,0,0,.6)),linear-gradient(to top,rgba(0,0,0,.55),transparent 45%),linear-gradient(to bottom,rgba(0,0,0,.45),transparent 22%),linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32))}
+.hud{position:absolute;inset:0;padding:calc(var(--u)*12) var(--m) calc(var(--u)*5)}
+.h-top{position:absolute;top:calc(var(--u)*12);left:var(--m)}
+.h-deg{position:absolute;top:calc(var(--u)*13);left:var(--m)}
+.deg{font-size:var(--fs-display);font-weight:600;line-height:.85;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:flex-start}
+.deg sup{font-size:.55em;line-height:1;margin-left:.04em;margin-top:-.04em}
+.tabs{display:flex;gap:calc(var(--u)*2.5);margin-top:calc(var(--u)*3)}
+.tabs a{color:var(--dim);transition:color .3s}
+.tabs a:hover{color:#fff}
+.tabs a.on{color:#000;background:#fff;padding:1px 4px;margin:-1px -4px}
+.vtag{position:absolute;left:calc(var(--m) - 34px);top:44%;display:flex;flex-direction:column;align-items:center;gap:var(--u)}
+.vtag i{width:1px;height:56px;background:#fff}
+.vtag span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;letter-spacing:.4em}
+.count{position:absolute;right:var(--m);top:48%;display:grid;gap:4px;justify-items:center;font-size:13px;font-weight:600}
+.count b{display:block;border:1px solid #fff;padding:0 4px;font-weight:600}
+.row{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--u)*13);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gut)}
+.row a{display:block;padding-top:var(--u);border-top:1px solid transparent;transition:border-color .4s var(--ease)}
+.row a:hover{border-color:#fff}
+.row .n{font-size:var(--fs-index);font-weight:600;line-height:1;margin-bottom:calc(var(--u)*2.5)}
+.row .lab{margin-bottom:4px}
+.h-foot{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--u)*5);display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
+.h-foot .lab b{font-weight:600;margin-right:10px}
+.h-foot .lab i{font-style:normal;border-left:1.5px solid #fff;padding-left:8px}
+.cross{flex:none;width:22px;height:22px;border-radius:50%;background:#fff;position:relative}
+.cross::before,.cross::after{content:"";position:absolute;background:#000;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cross::before{width:2px;height:100%}.cross::after{height:2px;width:100%}
+
+/* ---------- mega headline (pinkmatter "flaunt what matters.") ---------- */
+.mega{padding:calc(var(--u)*14) var(--m) calc(var(--u)*11);border-bottom:1px solid var(--rule)}
+.mega h2{margin:0;font-size:clamp(44px,8.4vw,150px);font-weight:800;line-height:.9;letter-spacing:-.045em;text-transform:lowercase;color:#fff}
+.mega h2 span{display:block}
+.mega h2 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.12em;letter-spacing:-.02em}
+.mega h2 mark{display:inline-block;background:#fff;color:#000;line-height:.74;padding:.03em .09em .11em;margin-right:.05em}
+.mega-meta{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);margin-top:calc(var(--u)*8)}
+.mega-meta p{grid-column:7 / span 5;margin:0;font-size:clamp(17px,1.4vw,21px);line-height:1.45;color:var(--dim)}
+.mega-meta .lab{grid-column:1 / span 3}
+
+/* ---------- full-bleed tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#000}
+.tile{position:relative;aspect-ratio:3/4;overflow:hidden;display:block}
+.tile video,.card video,.banner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111;filter:grayscale(1) contrast(1.05);transition:transform 1.2s var(--ease),filter .8s}
+.tile:hover video,.card:hover video,.banner:hover video{transform:scale(1.04);filter:none}
+.banner video.col{filter:none}
+.tile::after,.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 45%);pointer-events:none}
+.tile h3,.tile .sub,.banner-in{z-index:1}
+.tile h3{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*2);margin:0;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em;line-height:1}
+.tile .sub{position:absolute;top:calc(var(--u)*3);left:calc(var(--u)*3);color:#fff}
+
+/* ---------- work grid ---------- */
+.sec{padding:calc(var(--u)*14) var(--m)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;padding-bottom:calc(var(--u)*2);margin-bottom:calc(var(--u)*5);border-bottom:1px solid var(--rule)}
+.sec-head h3{margin:0;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*5) var(--gut)}
+.card .ph{aspect-ratio:4/5;position:relative;overflow:hidden;margin-bottom:calc(var(--u)*2)}
+.card .ph .sub{position:absolute;left:12px;top:10px;color:#fff;z-index:1;mix-blend-mode:difference}
+.card .lab{margin-bottom:4px}
+
+/* ---------- banner ---------- */
+.banner{position:relative;height:88vh;min-height:520px;overflow:hidden;display:block}
+.banner-in{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--u)*6);display:flex;justify-content:space-between;align-items:end;gap:calc(var(--u)*4);flex-wrap:wrap}
+.banner h2{margin:0;font-size:var(--fs-mega);font-weight:800;line-height:.86;letter-spacing:-.045em;text-transform:lowercase}
+.banner p{margin:0;max-width:34ch;font-size:17px;line-height:1.5}
+.banner .sub{color:#fff;margin-bottom:calc(var(--u)*2)}
+
+/* ---------- process steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gut)}
+.step{border-top:1px solid #fff;padding-top:calc(var(--u)*2)}
+.step .n{font-size:var(--fs-index);font-weight:600;margin-bottom:calc(var(--u)*4)}
+.step p{margin:var(--u) 0 0;color:var(--dim);font-size:16px}
+
+/* ---------- questions ---------- */
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:72px 1fr 24px;align-items:center;padding:calc(var(--u)*3) 0;font-size:clamp(18px,1.6vw,24px);font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .sub{color:var(--dim)}
+.faq summary::after{content:"+";font-weight:400;font-size:26px;text-align:right;transition:transform .4s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 calc(var(--u)*3) 72px;max-width:60ch;color:var(--dim)}
+
+/* ---------- contact + footer ---------- */
+.talk{padding:calc(var(--u)*16) var(--m) calc(var(--u)*10);border-top:1px solid var(--rule)}
+.talk a.big{display:block;font-size:var(--fs-mega);font-weight:800;line-height:.86;letter-spacing:-.045em;text-transform:lowercase;transition:letter-spacing .6s var(--ease)}
+.talk a.big:hover{letter-spacing:-.02em}
+.talk .lab{margin-bottom:calc(var(--u)*4)}
+footer{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);padding:calc(var(--u)*5) var(--m);border-top:1px solid var(--rule)}
+footer>div{grid-column:span 3}
+footer .sub{display:block;margin-bottom:var(--u)}
+footer a{display:block;font-weight:500}
+footer a:hover{text-decoration:underline}
+.fine{margin:0;padding:calc(var(--u)*3) var(--m) calc(var(--u)*5);border-top:1px solid var(--rule);font-size:13px;letter-spacing:var(--track);text-transform:uppercase;color:var(--dim);text-align:center}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:calc(var(--u)*3);bottom:calc(var(--u)*11)}
+  .row a:nth-child(n+4){display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:calc(var(--u)*5)}
+  .mega-meta p{grid-column:1 / -1}.mega-meta .lab{grid-column:1 / -1}
+  footer>div{grid-column:span 6}
+  .vtag{display:none}
+}
+@media(max-width:600px){
+  header nav{display:none}header{grid-template-columns:1fr auto}.mark{justify-self:start}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}.row a:nth-child(n+3){display:none}
+  .tiles{grid-template-columns:1fr}.tile{aspect-ratio:4/3}
+  .count{display:none}
+  .faq summary{grid-template-columns:44px 1fr 24px}.faq details p{margin-left:44px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="lab" aria-label="Primary"><a href="#top" aria-current="page">Home</a><a href="#work">Work</a><a href="#talk">Contact</a></nav>
+  <a class="mark" href="#top" aria-label="Echo Edge home">Echo<span></span>Edge</a>
+  <div class="tags lab">Motion <span>&amp;</span> Film</div>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Intro">
+  <video class="bg" id="bgv" src="media/main.mp4" poster="media/main.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+
+  <div class="hud">
+    <div class="h-deg">
+      <div class="deg" aria-label="Scroll progress in degrees"><span id="deg">0</span><sup>°</sup></div>
+      <nav class="tabs lab" aria-label="Sections"><a class="on" href="#work">Work</a><a href="#studio">Studio</a><a href="#talk">Contact</a></nav>
+    </div>
+    <div class="count" aria-hidden="true"><span>26</span><b id="cnt">01</b></div>
+    <div class="row" id="row"></div>
+    <div class="h-foot"><div class="lab"><b><span id="deg2">0</span>°</b><i>Echo Edge</i></div><a class="cross" href="#work" aria-label="Go to work"></a></div>
+  </div>
+</section>
+
+<section class="mega" id="studio">
+  <h2 class="rv"><em>sound</em> that<span><mark>moves</mark> the <em>edge.</em></span></h2>
+  <div class="mega-meta rv"><div class="lab">( About )</div><p>Echo Edge is a creative studio for launch films, motion design and 3D. We build visuals that stop the scroll and stay in the head.</p></div>
+</section>
+
+<section class="tiles" id="tiles" aria-label="Categories"></section>
+
+<section class="sec" id="work">
+  <div class="sec-head"><h3>Selected work</h3><a class="lab" href="#work">View all</a></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<a class="banner" href="#talk" aria-label="Launch films">
+  <video data-v class="col" data-src="media/opt/e.mp4" poster="media/opt/e.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <div class="banner-in">
+    <div><div class="sub">Introducing</div><h2>launch films</h2></div>
+    <p>One film, built to carry a product from first frame to first sale. Story, motion, sound and edit in one place.</p>
+  </div>
+</a>
+
+<section class="sec">
+  <div class="sec-head"><h3>How we work</h3><span class="lab">04 steps</span></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="sec faq">
+  <div class="sec-head"><h3>Questions</h3><span class="lab">Faq</span></div>
+  <div id="faq"></div>
+</section>
+
+<section class="talk" id="talk">
+  <div class="lab">( Start a project )</div>
+  <a class="big" href="mailto:hello@echoedge.studio">let's talk.</a>
+</section>
+</main>
+
+<footer>
+  <div><span class="sub">Menu</span><a href="#studio">About</a><a href="#work">Work</a><a href="#talk">Contact</a></div>
+  <div><span class="sub">Follow</span><a href="#top">Instagram</a><a href="#top">YouTube</a><a href="#top">X</a></div>
+  <div><span class="sub">Email</span><a href="mailto:hello@echoedge.studio">hello@echoedge.studio</a></div>
+  <div><span class="sub">Studio</span><span class="lab">Motion <span style="font-weight:300">&amp;</span> Film</span></div>
+</footer>
+<p class="fine">© 2026 Echo Edge. All rights reserved. Made frame by frame.</p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const services=[
+  ['Motion design','Frame by frame'],['Launch films','Zero to launch'],['3D and CGI','Depth and light'],
+  ['Edit and sound','Cut on the beat'],['Brand systems','Type and grid']];
+$('#row').innerHTML=services.map((s,i)=>`<a href="#work"><div class="n">0${i+1}</div><div class="lab">${s[0]}</div><div class="sub">${s[1]}</div></a>`).join('');
+
+const tiles=[['Motion','01','t-motion'],['Launch','02','t-launch'],['3D','03','t-3d']];
+$('#tiles').innerHTML=tiles.map(t=>`<a class="tile rv" href="#work"><video data-v data-src="media/${t[2]}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="sub">( ${t[1]} )</span><h3>${t[0]}</h3></a>`).join('');
+
+const work=[['Nocturne','Launch film','2026'],['Static bloom','Motion','2026'],['Halfway house','3D','2025'],['Low orbit','Edit','2025'],
+  ['Signal','Brand','2025'],['Paper moon','Motion','2024'],['Undertow','Launch film','2024'],['Glass hour','3D','2024']];
+$('#grid').innerHTML=work.map((w,i)=>`<a class="card rv" href="#work"><div class="ph"><video data-v data-src="media/w${i+1}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="sub">${String(i+1).padStart(2,'0')}</span></div><div class="lab">${w[0]}</div><div class="sub">${w[1]} · ${w[2]}</div></a>`).join('');
+
+const steps=[['Listen','We start with the product, the audience and the one feeling the film must leave.'],['Shape','Script, boards and a sound map, locked before a single frame is made.'],['Build','Motion, 3D and edit run side by side, cut to the beat.'],['Ship','Masters for every format: landscape, vertical, ads.']];
+$('#steps').innerHTML=steps.map((s,i)=>`<div class="step rv"><div class="n">0${i+1}</div><div class="lab">${s[0]}</div><p>${s[1]}</p></div>`).join('');
+
+const faq=[['What do you make?','Launch films, motion graphics, 3D shots and full edits for brands and creators.'],['How long does a project take?','A short launch film usually takes two to four weeks from brief to master.'],['Which formats do you deliver?','16:9 for YouTube and web, 9:16 for Shorts and Reels, and cut-downs for ads.'],['Do you handle sound?','Yes. Music selection, beat-synced edit and sound design are part of every film.']];
+$('#faq').innerHTML=faq.map((f,i)=>`<details><summary><span class="sub">0${i+1}</span><span>${f[0]}</span></summary><p>${f[1]}</p></details>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* clips play only while on screen */
+const vo=new IntersectionObserver(es=>es.forEach(e=>{const m=e.target;if(e.isIntersecting){if(!m.src)m.src=m.dataset.src;if(!reduce){const p=m.play();if(p)p.catch(()=>{})}}else m.pause()}),{rootMargin:'300px'});
+document.querySelectorAll('video[data-v]').forEach(m=>vo.observe(m));
+
+/* scroll → degrees (0–360) and section counter */
+const deg=$('#deg'),deg2=$('#deg2'),cnt=$('#cnt');
+function onScroll(){const p=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);const d=Math.round(p*360);deg.textContent=d;deg2.textContent=d;
+  cnt.textContent=String(Math.min(9,1+Math.floor(p*8))).padStart(2,'0')}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>
